@@ -9,7 +9,7 @@ import java.util.Properties;
  * A JVM system property with the same name wins, so the command line can
  * override a value without editing the file, e.g. mvn clean test -Dbrowser=firefox
  */
-public final class ConfigReader {
+public final class   ConfigReader {
 
     private static final Properties PROPERTIES = new Properties();
 

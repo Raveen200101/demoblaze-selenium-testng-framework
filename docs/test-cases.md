@@ -28,3 +28,27 @@ Common precondition for every test: a new browser session is started, maximized 
 * Category checks use one product that must be present and one from another category that must be absent, instead of exact counts, so the tests do not break if DemoBlaze adds a product.
 * The home page shows 9 products per page (pagination with Next / Previous), so only products on the first page are used for home page tests.
 * Catalogue quirk found while checking the API: the product `Sony vaio i7` has a trailing newline in its name. It is not used as test data.
+
+## Module: User authentication (`SignUpTest`, `LoginTest`, testng.xml test "User Authentication")
+
+Expected messages are taken from DemoBlaze's `register()` and `logIn()` JavaScript functions. Usernames are generated as `qa_<timestamp>_<random>` because DemoBlaze keeps every account permanently in a shared database. Default password: `Test@12345`.
+
+| ID | Title | Preconditions | Steps | Test data | Expected result | Priority | Type | Automated method |
+|---|---|---|---|---|---|---|---|---|
+| REG-01 | Sign up with a new username | Home page opened | 1. Click **Sign up**<br>2. Enter username and password<br>3. Click **Sign up** | New unique username | Alert `Sign up successful.`; modal closes | High | Smoke, Positive | `signUpWithNewUser` |
+| REG-02 | Sign up with an existing username | A user with that name exists (created in the test, then page reloaded) | 1. Click **Sign up**<br>2. Enter the existing username<br>3. Click **Sign up** | Username created in the precondition | Alert `This user already exist.` | High | Negative | `signUpWithExistingUser` |
+| REG-03 | Sign up with an empty username | Home page opened | 1. Open Sign up<br>2. Leave username empty, enter password<br>3. Click Sign up | `""` / `Test@12345` | Alert `Please fill out Username and Password.` | Medium | Negative, EP (empty partition) | `signUpWithEmptyUsername` |
+| REG-04 | Sign up with an empty password | Home page opened | 1. Open Sign up<br>2. Enter username, leave password empty<br>3. Click Sign up | unique / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP (empty partition) | `signUpWithEmptyPassword` |
+| LOG-01 | Log in with valid credentials | User signed up in the test | 1. Click **Log in**<br>2. Enter username and password<br>3. Click **Log in** | Created user / `Test@12345` | Page reloads; nav shows `Welcome <username>` and **Log out**; **Log in** and **Sign up** hidden | High | Smoke, Positive, E2E | `loginWithValidCredentials` |
+| LOG-02 | Log in with an unknown username | Home page opened | 1. Open Log in<br>2. Enter a username that was never registered<br>3. Click Log in | New unique username | Alert `User does not exist.` | High | Negative | `loginWithUnknownUser` |
+| LOG-03 | Log in with a wrong password | User signed up in the test | 1. Open Log in<br>2. Enter the username with a wrong password<br>3. Click Log in | Created user / `Wrong@999` | Alert `Wrong password.` | High | Negative | `loginWithWrongPassword` |
+| LOG-04a | Log in with an empty username | Home page opened | 1. Open Log in<br>2. Leave username empty<br>3. Click Log in | `""` / `Test@12345` | Alert `Please fill out Username and Password.` | Medium | Negative, EP | `loginWithEmptyUsername` |
+| LOG-04b | Log in with an empty password | Home page opened | 1. Open Log in<br>2. Leave password empty<br>3. Click Log in | `qa_any_user` / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP | `loginWithEmptyPassword` |
+| LOG-05 | Log out | User signed up and logged in | 1. Click **Log out** | Created user | Home page; **Log in** and **Sign up** shown; Welcome hidden | Medium | Functional | `logoutReturnsToLoggedOutState` |
+| SES-01 | Login survives a page refresh | User signed up and logged in | 1. Refresh the browser | Created user | `Welcome <username>` is still shown | Medium | Session | `loginSurvivesPageRefresh` |
+
+### Observations
+
+* Login success has no alert: DemoBlaze reloads the page and shows the user in the nav bar. Login failure and all sign-up results use native JavaScript alerts.
+* After a successful sign-up, the Sign up link does not reopen the modal for a few seconds (Bootstrap is still finishing its close animation). REG-02 reloads the page after creating its user so the second attempt starts cleanly.
+* DemoBlaze has no password or username rules (length, characters), so there are no boundary tests for them: the application defines no boundaries to test.
