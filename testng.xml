@@ -10,4 +10,10 @@
             <class name="org.example.tests.ProductTest"/>
         </classes>
     </test>
+    <test name="User Authentication">
+        <classes>
+            <class name="org.example.tests.SignUpTest"/>
+            <class name="org.example.tests.LoginTest"/>
+        </classes>
+    </test>
 </suite>
