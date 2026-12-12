@@ -24,6 +24,7 @@ public class NavBar {
     private final By loginLink = By.id("login2");
     private final By logoutLink = By.id("logout2");
     private final By welcomeUser = By.id("nameofuser");
+    private final By cartLink = By.id("cartur");
 
     public NavBar(WebDriver driver) {
         this.driver = driver;
@@ -44,6 +45,11 @@ public class NavBar {
     public String getWelcomeText() {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(welcomeUser, "Welcome"));
         return driver.findElement(welcomeUser).getText().trim();
+    }
+
+    public CartPage openCart() {
+        wait.until(ExpectedConditions.elementToBeClickable(cartLink)).click();
+        return new CartPage(driver);
     }
 
     public void logout() {

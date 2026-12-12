@@ -16,4 +16,9 @@
             <class name="org.example.tests.LoginTest"/>
         </classes>
     </test>
+    <test name="Shopping Cart">
+        <classes>
+            <class name="org.example.tests.CartTest"/>
+        </classes>
+    </test>
 </suite>
