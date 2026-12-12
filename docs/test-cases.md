@@ -52,3 +52,23 @@ Expected messages are taken from DemoBlaze's `register()` and `logIn()` JavaScri
 * Login success has no alert: DemoBlaze reloads the page and shows the user in the nav bar. Login failure and all sign-up results use native JavaScript alerts.
 * After a successful sign-up, the Sign up link does not reopen the modal for a few seconds (Bootstrap is still finishing its close animation). REG-02 reloads the page after creating its user so the second attempt starts cleanly.
 * DemoBlaze has no password or username rules (length, characters), so there are no boundary tests for them: the application defines no boundaries to test.
+
+## Module: Shopping cart (`CartTest`, testng.xml test "Shopping Cart")
+
+Expected results come from DemoBlaze's `addToCart()`, cart page and `deleteItem()` JavaScript and the live catalogue (Samsung galaxy s6 = 360, Nokia lumia 1520 = 820). Every test signs up and logs in as a new user first, so the server-side cart always starts empty.
+
+| ID | Title | Preconditions | Steps | Test data | Expected result | Priority | Type | Automated method |
+|---|---|---|---|---|---|---|---|---|
+| CRT-01 | Add one product to the cart | New user logged in | 1. Open the product<br>2. Click **Add to cart**<br>3. Open **Cart** | Samsung galaxy s6 | Alert `Product added.`; cart has 1 row `Samsung galaxy s6`, price 360; total 360 | High | Smoke, Positive | `addOneProduct` |
+| CRT-02 | Add two different products | New user logged in | 1. Add Samsung galaxy s6<br>2. Add Nokia lumia 1520<br>3. Open Cart | 2 products | 2 rows; total equals the sum of the row prices (1180) | High | Functional | `addTwoDifferentProducts` |
+| CRT-03 | Add the same product twice | New user logged in | 1. Open the product<br>2. Click Add to cart twice<br>3. Open Cart | Samsung galaxy s6 ×2 | 2 separate rows (no quantity field); total 720 | Medium | Functional, edge case | `addSameProductTwice` |
+| CRT-04 | Delete a product | 2 products in the cart | 1. Click **Delete** on Samsung galaxy s6 | 2 products | Page reloads; only Nokia lumia 1520 left; total 820 | High | Smoke, Functional | `deleteProductUpdatesTotal` |
+| CRT-05 | Delete the last product | 1 product in the cart | 1. Click **Delete** | Samsung galaxy s6 | No rows; no total shown | Medium | Functional, Boundary (1 → 0 items) | `deleteLastProductEmptiesCart` |
+| CRT-06 | Cart is kept after logout and login | New user logged in with 1 product in the cart | 1. Log out<br>2. Log in again<br>3. Open Cart | Samsung galaxy s6 | Product is still in the cart | Medium | Session | `cartKeptAfterLogoutAndLogin` |
+| CRT-07 | A new user starts with an empty cart | New user logged in | 1. Open Cart | – | No rows, no total; **Place Order** button shown | Low | Positive | `newUserHasEmptyCart` |
+
+### Observations
+
+* The add-to-cart alert differs by login state: `Product added.` (logged in) and `Product added` (guest, no full stop).
+* The cart has no quantity field: adding the same product twice creates two rows.
+* The cart is built by a chain of AJAX calls (one per product), and an empty cart shows no element at all. `CartPage` waits for `jQuery.active == 0`, meaning every request has finished, instead of waiting for a fixed time.

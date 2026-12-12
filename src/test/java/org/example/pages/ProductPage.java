@@ -1,6 +1,7 @@
 package org.example.pages;
 
 import org.example.config.ConfigReader;
+import org.example.utils.AlertUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -43,6 +44,15 @@ public class ProductPage {
 
     public String getProductDescription() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(productDescription)).getText().trim();
+    }
+
+    /**
+     * Clicks "Add to cart" and returns DemoBlaze's alert message:
+     * "Product added." for a logged-in user, "Product added" for a guest.
+     */
+    public String addToCart() {
+        wait.until(ExpectedConditions.elementToBeClickable(addToCartButton)).click();
+        return AlertUtils.getTextAndAccept(driver);
     }
 
     public boolean isAddToCartButtonDisplayed() {
