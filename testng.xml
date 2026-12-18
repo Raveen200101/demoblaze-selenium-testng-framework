@@ -26,4 +26,9 @@
             <class name="org.example.tests.CheckoutTest"/>
         </classes>
     </test>
+    <test name="Session and Navigation">
+        <classes>
+            <class name="org.example.tests.NavigationTest"/>
+        </classes>
+    </test>
 </suite>

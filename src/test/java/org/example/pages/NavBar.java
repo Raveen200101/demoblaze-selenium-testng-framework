@@ -25,6 +25,8 @@ public class NavBar {
     private final By logoutLink = By.id("logout2");
     private final By welcomeUser = By.id("nameofuser");
     private final By cartLink = By.id("cartur");
+    private final By homeLink = By.cssSelector("a.nav-link[href='index.html']");
+    private final By contactLink = By.cssSelector("a.nav-link[data-target='#exampleModal']");
 
     public NavBar(WebDriver driver) {
         this.driver = driver;
@@ -45,6 +47,16 @@ public class NavBar {
     public String getWelcomeText() {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(welcomeUser, "Welcome"));
         return driver.findElement(welcomeUser).getText().trim();
+    }
+
+    public HomePage goHome() {
+        wait.until(ExpectedConditions.elementToBeClickable(homeLink)).click();
+        return new HomePage(driver);
+    }
+
+    public ContactModal openContact() {
+        wait.until(ExpectedConditions.elementToBeClickable(contactLink)).click();
+        return new ContactModal(driver);
     }
 
     public CartPage openCart() {
