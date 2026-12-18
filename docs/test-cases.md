@@ -107,3 +107,44 @@ Expected behaviour comes from DemoBlaze's `purchaseOrder()` function: only **Nam
 
 * The confirmation is a SweetAlert pop-up (HTML), not a native JavaScript alert, so it is found with normal locators. Its OK button ignores clicks until the pop-up gets its `visible` class about 0.5 s after opening; `OrderConfirmation` waits for `.sweet-alert.visible`.
 * Validation errors on the order form are native JavaScript alerts, handled with `AlertUtils`.
+
+## Module: Session and navigation (`NavigationTest`, testng.xml test "Session and Navigation")
+
+Browser buttons are driven with `driver.navigate().back()`, `.forward()` and `.refresh()`. Tests that need an account sign up and log in as a new user first.
+
+| ID | Title | Preconditions | Steps | Test data | Expected result | Priority | Type | Automated method |
+|---|---|---|---|---|---|---|---|---|
+| NAV-01 | Back from a product page returns home | Home page opened | 1. Open a product<br>2. Press browser **Back** | Samsung galaxy s6 | Home page with products; not on `prod.html` | Medium | Navigation | `backFromProductReturnsHome` |
+| NAV-02 | Forward after Back reopens the product | Home page opened | 1. Open a product<br>2. Back<br>3. Forward | Samsung galaxy s6 | Product page shows `Samsung galaxy s6` | Low | Navigation | `forwardReopensProduct` |
+| NAV-03 | Home link on the cart page | Home page opened | 1. Click **Cart**<br>2. Click **Home** | – | `index.html` with products | Medium | Navigation | `homeLinkFromCart` |
+| NAV-04 | Cart link on a product page | Home page opened | 1. Open a product<br>2. Click **Cart** | Samsung galaxy s6 | `cart.html`; **Place Order** shown | Medium | Navigation | `cartLinkFromProductPage` |
+| SES-02 | Login state is shown on every page | New user logged in | 1. Open a product<br>2. Open Cart | – | `Welcome <username>` on the product page and the cart page | High | Smoke, Session | `loginStateKeptAcrossPages` |
+| SES-03 | Cart survives a refresh | New user logged in, 1 product in cart | 1. Refresh the cart page | Samsung galaxy s6 | Product still in the cart | Medium | Session | `cartSurvivesRefresh` |
+| SES-04 | Guest can add to cart | Not logged in | 1. Open a product<br>2. Add to cart<br>3. Open Cart | Samsung galaxy s6 | Alert `Product added` (no full stop); product in the cart | Medium | Session, Positive | `guestCanAddToCart` |
+| SES-05 | Logout ends the session | New user logged in, on a product page | 1. Log out<br>2. Back<br>3. Refresh | – | **Log in** shown, no Welcome | High | Smoke, Session, Security | `sessionEndedAfterLogout` |
+| SES-06 | Back after logout shows a logged-out page | As SES-05 | 1. Log out<br>2. Back (no refresh) | – | No Welcome text | Medium | Defect verification | `backAfterLogoutShowsLoggedOutPage` (**disabled**, known defect) |
+| CON-01 | Send a contact message | Home page opened | 1. Click **Contact**<br>2. Fill email, name, message<br>3. **Send message** | `qa.tester@example.com`, `QA Tester`, text | Alert `Thanks for the message!!`; form closes | Low | Positive | `sendContactMessage` |
+| CON-02 | Empty contact form is accepted | Home page opened | 1. Click Contact<br>2. Send with all fields empty | all `""` | Alert `Thanks for the message!!` (current behaviour, see DEMO-BUG-02) | Low | Negative, defect documentation | `emptyContactFormIsAccepted` |
+
+### Defect found: DEMO-BUG-02, contact form has no validation and sends nothing
+
+| Field | Value |
+|---|---|
+| Summary | Contact form accepts empty input and does not send the message |
+| Steps | Click **Contact**, leave all fields empty, click **Send message** |
+| Expected | Required-field validation (at least email and message), and the message delivered |
+| Actual | Alert `Thanks for the message!!` for empty input; `send()` only clears the fields, shows the alert and reloads the page. No request is made |
+| Severity / Priority | Major / Medium (customer messages are silently lost) |
+| Automation | CON-02 checks the current behaviour, so it passes; its failure message flags if DemoBlaze starts validating |
+
+### Defect found: DEMO-BUG-03, logged-in page still shown after logout via Back
+
+| Field | Value |
+|---|---|
+| Summary | After logging out, the browser Back button shows the previous page with "Welcome <user>" and "Log out" |
+| Steps | Log in, open a product, click **Log out**, press browser **Back** |
+| Expected | The page shows the logged-out state |
+| Actual | The cached page shows `Welcome <username>` and **Log out**, although the login cookie has been deleted. Refreshing shows the correct logged-out state |
+| Cause | The browser restores the page from its back/forward cache; DemoBlaze does not re-check the login state when a page is restored (for example on the `pageshow` event) |
+| Severity / Priority | Minor / Low (the session is really ended, see SES-05; only stale information is shown) |
+| Automation | SES-06 is kept with `enabled = false`; set it to `true` to reproduce |
