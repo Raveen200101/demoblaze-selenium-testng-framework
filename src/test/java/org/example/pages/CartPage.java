@@ -96,6 +96,12 @@ public class CartPage {
         throw new IllegalArgumentException("Product not in the cart: " + productName);
     }
 
+    /** Opens the "Place order" form. */
+    public OrderModal placeOrder() {
+        wait.until(ExpectedConditions.elementToBeClickable(placeOrderButton)).click();
+        return new OrderModal(driver);
+    }
+
     public boolean isPlaceOrderButtonDisplayed() {
         return driver.findElement(placeOrderButton).isDisplayed();
     }

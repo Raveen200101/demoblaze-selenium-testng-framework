@@ -21,4 +21,9 @@
             <class name="org.example.tests.CartTest"/>
         </classes>
     </test>
+    <test name="Checkout">
+        <classes>
+            <class name="org.example.tests.CheckoutTest"/>
+        </classes>
+    </test>
 </suite>

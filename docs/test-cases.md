@@ -72,3 +72,38 @@ Expected results come from DemoBlaze's `addToCart()`, cart page and `deleteItem(
 * The add-to-cart alert differs by login state: `Product added.` (logged in) and `Product added` (guest, no full stop).
 * The cart has no quantity field: adding the same product twice creates two rows.
 * The cart is built by a chain of AJAX calls (one per product), and an empty cart shows no element at all. `CartPage` waits for `jQuery.active == 0`, meaning every request has finished, instead of waiting for a fixed time.
+
+## Module: Checkout and order placement (`CheckoutTest`, testng.xml test "Checkout")
+
+Expected behaviour comes from DemoBlaze's `purchaseOrder()` function: only **Name** and **Credit card** are required; Country, City, Month and Year are optional and the card number is not format-checked. Every test signs up and logs in as a new user and adds the products it needs. Form data: `Test User`, `Sri Lanka`, `Colombo`, `4111111111111111`, `12`, `2027`.
+
+| ID | Title | Preconditions | Steps | Test data | Expected result | Priority | Type | Automated method |
+|---|---|---|---|---|---|---|---|---|
+| ORD-01 | Complete a purchase with all fields filled | Logged in, Samsung galaxy s6 in cart | 1. Click **Place Order**<br>2. Fill all 6 fields<br>3. Click **Purchase** | All fields | Pop-up `Thank you for your purchase!` showing `Amount: 360 USD`, the card number, the name and an Id | High | Smoke, E2E, Positive | `purchaseWithAllFields` |
+| ORD-02 | Order form shows the cart total | Logged in, Samsung galaxy s6 + Nokia lumia 1520 in cart | 1. Read the cart total<br>2. Click **Place Order** | 2 products | Cart total 1180; form shows `Total: 1180` | High | Functional | `orderFormShowsCartTotal` |
+| ORD-03 | Purchase with only the required fields | Logged in, 1 product in cart | 1. Place Order<br>2. Fill Name and Credit card only<br>3. Purchase | Name + Card | Purchase succeeds | Medium | Positive, EP (optional fields empty) | `purchaseWithRequiredFieldsOnly` |
+| ORD-04 | Empty name is rejected | Logged in, 1 product in cart | 1. Place Order<br>2. Fill everything except Name<br>3. Purchase | Name `""` | Alert `Please fill out Name and Creditcard.` | High | Negative | `purchaseWithEmptyName` |
+| ORD-05 | Empty credit card is rejected | Logged in, 1 product in cart | 1. Place Order<br>2. Fill everything except Credit card<br>3. Purchase | Card `""` | Alert `Please fill out Name and Creditcard.` | High | Negative | `purchaseWithEmptyCard` |
+| ORD-06 | All fields empty is rejected | Logged in, 1 product in cart | 1. Place Order<br>2. Purchase with an empty form | All `""` | Alert `Please fill out Name and Creditcard.` | Medium | Negative, EP | `purchaseWithAllFieldsEmpty` |
+| ORD-07 | Cart is emptied after a purchase | Logged in, 1 product in cart | 1. Complete a purchase<br>2. Click OK<br>3. Open Cart | All fields | Cart has no rows | High | Smoke, E2E, Regression | `cartIsEmptyAfterPurchase` |
+| ORD-08 | OK returns to the home page | Logged in, 1 product in cart | 1. Complete a purchase<br>2. Click **OK** | All fields | URL is `index.html` and products are listed | Medium | Navigation | `okReturnsToHomePage` |
+| ORD-09 | Closing the order form keeps the cart | Logged in, 1 product in cart | 1. Place Order<br>2. Click **Close** | – | Form closes; cart still has 1 product; Place Order still shown | Low | Negative, Functional | `closeOrderFormKeepsCart` |
+| ORD-10 | Confirmation shows today's date | Logged in, 1 product in cart | 1. Complete a purchase<br>2. Read `Date` | All fields | Date is today as `d/M/yyyy` | Medium | Defect verification | `confirmationShowsTodaysDate` (**disabled**, known defect) |
+
+### Defect found: DEMO-BUG-01, wrong month on the order confirmation
+
+| Field | Value |
+|---|---|
+| Summary | Order confirmation shows the previous month in the date |
+| Steps | Log in, add any product, Place Order, fill Name and Credit card, Purchase |
+| Expected | `Date: 13/12/2026` (on 13 December 2026) |
+| Actual | `Date: 13/11/2026` |
+| Cause | `purchaseOrder()` uses JavaScript `date.getMonth()`, which returns 0–11; it needs `getMonth() + 1` |
+| Severity / Priority | Minor / Medium (wrong data on a customer-facing receipt) |
+| Evidence | ORD-10 fails with `expected [13/12/2026] but found [13/11/2026]` (reproduced 2026-12-13) |
+| Automation | ORD-10 is kept with `enabled = false` so the suite stays green; set it to `true` to reproduce |
+
+### Observations
+
+* The confirmation is a SweetAlert pop-up (HTML), not a native JavaScript alert, so it is found with normal locators. Its OK button ignores clicks until the pop-up gets its `visible` class about 0.5 s after opening; `OrderConfirmation` waits for `.sweet-alert.visible`.
+* Validation errors on the order form are native JavaScript alerts, handled with `AlertUtils`.
