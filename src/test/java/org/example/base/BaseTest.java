@@ -43,8 +43,12 @@ public class BaseTest {
                     + ". Use chrome or firefox.");
         }
 
-        // Lecture step guide: open browser, maximize, navigate to the base URL
-        driver.manage().window().maximize();
+        // Lecture step guide: open browser, maximize, navigate to the base URL.
+        // Headless browsers have no screen to maximize to (maximize() would shrink the
+        // window to 800x600), so headless runs keep the 1920x1080 size set above.
+        if (!headless) {
+            driver.manage().window().maximize();
+        }
         driver.get(ConfigReader.get("baseUrl"));
     }
 
