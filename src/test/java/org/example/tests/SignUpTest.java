@@ -1,6 +1,7 @@
 package org.example.tests;
 
 import org.example.base.BaseTest;
+import org.example.dataproviders.TestDataProvider;
 import org.example.pages.NavBar;
 import org.example.utils.TestDataUtils;
 import org.testng.Assert;
@@ -43,18 +44,11 @@ public class SignUpTest extends BaseTest {
     }
 
     @Test(priority = 3, groups = {"regression"},
-            description = "REG-03 Sign up with an empty username")
-    public void signUpWithEmptyUsername() {
-        String message = new NavBar(driver).openSignUp().signUp("", TestDataUtils.DEFAULT_PASSWORD);
+            dataProvider = "signUpEmptyFields", dataProviderClass = TestDataProvider.class,
+            description = "REG-03/04/05 Sign up with an empty username and/or password")
+    public void signUpWithEmptyFields(String testId, String username, String password) {
+        String message = new NavBar(driver).openSignUp().signUp(username, password);
 
-        Assert.assertEquals(message, FILL_OUT);
-    }
-
-    @Test(priority = 4, groups = {"regression"},
-            description = "REG-04 Sign up with an empty password")
-    public void signUpWithEmptyPassword() {
-        String message = new NavBar(driver).openSignUp().signUp(TestDataUtils.uniqueUsername(), "");
-
-        Assert.assertEquals(message, FILL_OUT);
+        Assert.assertEquals(message, FILL_OUT, testId);
     }
 }
