@@ -1,6 +1,7 @@
 package org.example.tests;
 
 import org.example.base.BaseTest;
+import org.example.dataproviders.TestDataProvider;
 import org.example.pages.CartPage;
 import org.example.pages.HomePage;
 import org.example.pages.NavBar;
@@ -92,33 +93,14 @@ public class CheckoutTest extends BaseTest {
     }
 
     @Test(priority = 4, groups = {"regression"},
-            description = "ORD-04 Purchase with an empty name is rejected")
-    public void purchaseWithEmptyName() {
+            dataProvider = "missingOrderFields", dataProviderClass = TestDataProvider.class,
+            description = "ORD-04/05/06 Purchase with a missing required field is rejected")
+    public void purchaseWithMissingRequiredFields(String testId, String name, String card) {
         OrderModal order = openCartWithProducts(SAMSUNG).placeOrder();
 
-        String message = order.fillForm("", COUNTRY, CITY, CARD, MONTH, YEAR).purchaseExpectingError();
+        String message = order.fillForm(name, COUNTRY, CITY, card, MONTH, YEAR).purchaseExpectingError();
 
-        Assert.assertEquals(message, FILL_OUT);
-    }
-
-    @Test(priority = 5, groups = {"regression"},
-            description = "ORD-05 Purchase with an empty credit card is rejected")
-    public void purchaseWithEmptyCard() {
-        OrderModal order = openCartWithProducts(SAMSUNG).placeOrder();
-
-        String message = order.fillForm(NAME, COUNTRY, CITY, "", MONTH, YEAR).purchaseExpectingError();
-
-        Assert.assertEquals(message, FILL_OUT);
-    }
-
-    @Test(priority = 6, groups = {"regression"},
-            description = "ORD-06 Purchase with all fields empty is rejected")
-    public void purchaseWithAllFieldsEmpty() {
-        OrderModal order = openCartWithProducts(SAMSUNG).placeOrder();
-
-        String message = order.fillForm("", "", "", "", "", "").purchaseExpectingError();
-
-        Assert.assertEquals(message, FILL_OUT);
+        Assert.assertEquals(message, FILL_OUT, testId);
     }
 
     @Test(priority = 7, groups = {"smoke", "regression"},

@@ -1,6 +1,7 @@
 package org.example.tests;
 
 import org.example.base.BaseTest;
+import org.example.dataproviders.TestDataProvider;
 import org.example.pages.NavBar;
 import org.example.utils.TestDataUtils;
 import org.testng.Assert;
@@ -59,19 +60,12 @@ public class LoginTest extends BaseTest {
     }
 
     @Test(priority = 4, groups = {"regression"},
-            description = "LOG-04a Log in with an empty username")
-    public void loginWithEmptyUsername() {
-        String message = new NavBar(driver).openLogin().loginExpectingError("", TestDataUtils.DEFAULT_PASSWORD);
+            dataProvider = "loginEmptyFields", dataProviderClass = TestDataProvider.class,
+            description = "LOG-04 Log in with an empty username and/or password")
+    public void loginWithEmptyFields(String testId, String username, String password) {
+        String message = new NavBar(driver).openLogin().loginExpectingError(username, password);
 
-        Assert.assertEquals(message, FILL_OUT);
-    }
-
-    @Test(priority = 5, groups = {"regression"},
-            description = "LOG-04b Log in with an empty password")
-    public void loginWithEmptyPassword() {
-        String message = new NavBar(driver).openLogin().loginExpectingError("qa_any_user", "");
-
-        Assert.assertEquals(message, FILL_OUT);
+        Assert.assertEquals(message, FILL_OUT, testId);
     }
 
     @Test(priority = 6, groups = {"regression"},

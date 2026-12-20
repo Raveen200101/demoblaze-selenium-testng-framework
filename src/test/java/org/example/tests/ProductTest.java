@@ -1,6 +1,7 @@
 package org.example.tests;
 
 import org.example.base.BaseTest;
+import org.example.dataproviders.TestDataProvider;
 import org.example.pages.HomePage;
 import org.example.pages.ProductPage;
 import org.testng.Assert;
@@ -15,37 +16,18 @@ import java.util.List;
 public class ProductTest extends BaseTest {
 
     @Test(priority = 1, groups = {"regression"},
-            description = "HP-03a Phones category shows phones only")
-    public void phonesCategoryShowsPhones() {
+            dataProvider = "categories", dataProviderClass = TestDataProvider.class,
+            description = "HP-03 Each category shows only its own products")
+    public void categoryShowsCorrectProducts(String testId, String category,
+                                             String expectedProduct, String otherCategoryProduct) {
         HomePage homePage = new HomePage(driver);
-        homePage.selectCategory("Phones");
+        homePage.selectCategory(category);
 
         List<String> products = homePage.getDisplayedProductNames();
-        Assert.assertTrue(products.contains("Samsung galaxy s6"), "Phone missing. Shown: " + products);
-        Assert.assertFalse(products.contains("MacBook Pro"), "Laptop shown under Phones: " + products);
-    }
-
-    @Test(priority = 2, groups = {"regression"},
-            description = "HP-03b Laptops category shows laptops only")
-    public void laptopsCategoryShowsLaptops() {
-        HomePage homePage = new HomePage(driver);
-        homePage.selectCategory("Laptops");
-
-        List<String> products = homePage.getDisplayedProductNames();
-        Assert.assertTrue(products.contains("MacBook Pro"), "Laptop missing. Shown: " + products);
-        Assert.assertFalse(products.contains("Samsung galaxy s6"), "Phone shown under Laptops: " + products);
-    }
-
-    @Test(priority = 3, groups = {"regression"},
-            description = "HP-03c Monitors category shows monitors only")
-    public void monitorsCategoryShowsMonitors() {
-        HomePage homePage = new HomePage(driver);
-        homePage.selectCategory("Monitors");
-
-        List<String> products = homePage.getDisplayedProductNames();
-        Assert.assertTrue(products.contains("Apple monitor 24"), "Monitor missing. Shown: " + products);
-        Assert.assertTrue(products.contains("ASUS Full HD"), "Monitor missing. Shown: " + products);
-        Assert.assertFalse(products.contains("Samsung galaxy s6"), "Phone shown under Monitors: " + products);
+        Assert.assertTrue(products.contains(expectedProduct),
+                testId + ": " + expectedProduct + " missing under " + category + ". Shown: " + products);
+        Assert.assertFalse(products.contains(otherCategoryProduct),
+                testId + ": " + otherCategoryProduct + " wrongly shown under " + category);
     }
 
     @Test(priority = 4, groups = {"smoke", "regression"},

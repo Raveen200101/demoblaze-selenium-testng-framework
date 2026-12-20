@@ -148,3 +148,23 @@ Browser buttons are driven with `driver.navigate().back()`, `.forward()` and `.r
 | Cause | The browser restores the page from its back/forward cache; DemoBlaze does not re-check the login state when a page is restored (for example on the `pageshow` event) |
 | Severity / Priority | Minor / Low (the session is really ended, see SES-05; only stale information is shown) |
 | Automation | SES-06 is kept with `enabled = false`; set it to `true` to reproduce |
+
+## Data-driven tests (Phase 4)
+
+Test cases that repeat the same steps with different data now run from one test method with a TestNG `@DataProvider` (data in `dataproviders/TestDataProvider.java`). Each data row starts with its test case ID, which appears in the TestNG report and in assertion messages. The cases above keep their IDs and expected results; only the automated method changed.
+
+| Data provider | Automated method | Rows (test case IDs) |
+|---|---|---|
+| `categories` | `ProductTest.categoryShowsCorrectProducts` | HP-03a Phones, HP-03b Laptops, HP-03c Monitors |
+| `signUpEmptyFields` | `SignUpTest.signUpWithEmptyFields` | REG-03 empty username, REG-04 empty password, **REG-05** both empty (new) |
+| `loginEmptyFields` | `LoginTest.loginWithEmptyFields` | LOG-04a empty username, LOG-04b empty password, **LOG-04c** both empty (new) |
+| `missingOrderFields` | `CheckoutTest.purchaseWithMissingRequiredFields` | ORD-04 empty name, ORD-05 empty card, ORD-06 both empty |
+
+New cases added by the data-driven rows:
+
+| ID | Title | Preconditions | Steps | Test data | Expected result | Priority | Type |
+|---|---|---|---|---|---|---|---|
+| REG-05 | Sign up with both fields empty | Home page opened | 1. Open Sign up<br>2. Leave both fields empty<br>3. Click Sign up | `""` / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP |
+| LOG-04c | Log in with both fields empty | Home page opened | 1. Open Log in<br>2. Leave both fields empty<br>3. Click Log in | `""` / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP |
+
+Suite total after Phase 4 Part 1: 47 test runs (2 known-defect tests disabled).
