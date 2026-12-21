@@ -63,7 +63,7 @@ public class TestListener implements ITestListener {
             return;
         }
         WebDriver driver = test.getDriver();
-        String fileName = screenshotName(result);
+        String fileName = screenshotName(result, test.getBrowser());
         try {
             Path file = ScreenshotUtils.capture(driver, fileName);
             System.out.println("        Screenshot: " + file);
@@ -76,12 +76,15 @@ public class TestListener implements ITestListener {
         }
     }
 
-    /** For example "LoginTest_loginWithEmptyFields_LOG-04b_20261220_061500". */
-    private String screenshotName(ITestResult result) {
+    /** For example "LoginTest_loginWithEmptyFields_LOG-04b_edge_20261220_061500". */
+    private String screenshotName(ITestResult result, String browser) {
         String name = result.getTestClass().getRealClass().getSimpleName() + "_" + result.getMethod().getMethodName();
         String testId = dataDrivenTestId(result);
         if (testId != null) {
             name += "_" + testId;
+        }
+        if (browser != null) {
+            name += "_" + browser;
         }
         name += "_" + LocalDateTime.now().format(TIMESTAMP);
         return name.replaceAll("[^A-Za-z0-9_-]", "_"); // keep the file name safe on every OS
@@ -96,10 +99,16 @@ public class TestListener implements ITestListener {
         return null;
     }
 
+    /** For example "LoginTest.loginWithEmptyFields [LOG-04b] (edge)". */
     private String testName(ITestResult result) {
         String name = result.getTestClass().getRealClass().getSimpleName() + "." + result.getMethod().getMethodName();
         String testId = dataDrivenTestId(result);
-        return testId == null ? name : name + " [" + testId + "]";
+        if (testId != null) {
+            name += " [" + testId + "]";
+        }
+        // The browser parameter of the <test> block in testng.xml (null when run without testng.xml)
+        String browser = result.getTestContext().getCurrentXmlTest().getParameter("browser");
+        return browser == null ? name : name + " (" + browser + ")";
     }
 
     private String durationSeconds(ITestResult result) {

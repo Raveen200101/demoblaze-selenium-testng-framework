@@ -155,6 +155,8 @@ Risk-based ordering: checkout, cart and login come first because they carry the 
 
 A `switch` on the `browser` setting inside `BaseTest.setUp()` creates `ChromeDriver` or `FirefoxDriver` with their options. The value comes from `config.properties` and can be overridden: `mvn clean test -Dbrowser=firefox`. In Phase 4, testng.xml can pass the browser per `<test>` with `@Parameters` to run both in one suite.
 
+**Update (Phase 4 Part 3):** the cross-browser suite uses **Chrome and Edge** instead of Firefox (user's choice: Edge is preinstalled on Windows). `testng.xml` passes `browser` per `<test>`; `BaseTest.setUp(@Optional String browser)` falls back to `config.properties` / `-Dbrowser` when a class runs on its own. The `firefox` case is kept in the switch but is not part of the suite. Note: Edge and Chrome both use the Chromium engine, so this run catches driver and browser-version differences rather than rendering-engine differences.
+
 ## 10. Reporting
 
 TestNG's built-in reports first (`target/surefire-reports/index.html`, `emailable-report.html`). Phase 4 adds an `ITestListener` that logs pass/fail/skip and saves a screenshot on failure to `screenshots/<TestName>_<timestamp>.png`. Allure only if you want it after that.
