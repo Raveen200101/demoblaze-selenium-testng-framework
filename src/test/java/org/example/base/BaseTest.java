@@ -4,10 +4,14 @@ import org.example.config.ConfigReader;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 
 /**
  * Common setup and teardown for every test class.
@@ -17,10 +21,18 @@ import org.testng.annotations.BeforeMethod;
 public class BaseTest {
 
     protected WebDriver driver;
+    protected String browser;
 
+    /**
+     * @param browserParameter the "browser" parameter of the current &lt;test&gt; in testng.xml.
+     *                         testng.xml runs every module once in Chrome and once in Edge.
+     *                         When a test class is run on its own (no testng.xml), TestNG passes
+     *                         null (@Optional) and the browser comes from config.properties or -Dbrowser.
+     */
+    @Parameters("browser")
     @BeforeMethod
-    public void setUp() {
-        String browser = ConfigReader.get("browser").toLowerCase();
+    public void setUp(@Optional String browserParameter) {
+        browser = (browserParameter != null ? browserParameter : ConfigReader.get("browser")).toLowerCase();
         boolean headless = ConfigReader.getBoolean("headless");
 
         // Plain browser selection: one switch, no factory classes.
@@ -32,6 +44,14 @@ public class BaseTest {
                 }
                 driver = new ChromeDriver(options);
             }
+            case "edge" -> {
+                // Edge is Chromium-based, so it takes the same command-line arguments as Chrome
+                EdgeOptions options = new EdgeOptions();
+                if (headless) {
+                    options.addArguments("--headless=new", "--window-size=1920,1080");
+                }
+                driver = new EdgeDriver(options);
+            }
             case "firefox" -> {
                 FirefoxOptions options = new FirefoxOptions();
                 if (headless) {
@@ -40,7 +60,7 @@ public class BaseTest {
                 driver = new FirefoxDriver(options);
             }
             default -> throw new IllegalArgumentException("Unsupported browser: " + browser
-                    + ". Use chrome or firefox.");
+                    + ". Use chrome, edge or firefox.");
         }
 
         // Lecture step guide: open browser, maximize, navigate to the base URL.
@@ -62,5 +82,9 @@ public class BaseTest {
 
     public WebDriver getDriver() {
         return driver;
+    }
+
+    public String getBrowser() {
+        return browser;
     }
 }

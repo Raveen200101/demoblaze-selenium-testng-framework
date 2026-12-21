@@ -3,6 +3,7 @@ package org.example.pages;
 import org.example.config.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -34,6 +35,8 @@ public class CartPage {
 
     private static final int TITLE_COLUMN = 1;
     private static final int PRICE_COLUMN = 2;
+    private static final int OPEN_FORM_ATTEMPTS = 3;
+    private static final int OPEN_FORM_SECONDS = 5;
 
     public CartPage(WebDriver driver) {
         this.driver = driver;
@@ -96,9 +99,28 @@ public class CartPage {
         throw new IllegalArgumentException("Product not in the cart: " + productName);
     }
 
-    /** Opens the "Place order" form. */
+    /**
+     * Opens the "Place order" form.
+     *
+     * On a visible (non-headless) browser, Bootstrap sometimes ignores the first click on
+     * "Place Order" and the form never opens (seen on Windows/Chrome, 3 of 9 checkout tests).
+     * Selenium reports the click as done, so a plain wait for the form times out after 30 s.
+     * We therefore click, give the form a few seconds to appear, and click again if it did not.
+     * The form must still open from a real click; it is never opened with JavaScript.
+     */
     public OrderModal placeOrder() {
-        wait.until(ExpectedConditions.elementToBeClickable(placeOrderButton)).click();
+        By orderForm = By.id("orderModal");
+        WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(OPEN_FORM_SECONDS));
+        for (int attempt = 1; attempt <= OPEN_FORM_ATTEMPTS; attempt++) {
+            wait.until(ExpectedConditions.elementToBeClickable(placeOrderButton)).click();
+            try {
+                shortWait.until(ExpectedConditions.visibilityOfElementLocated(orderForm));
+                break;
+            } catch (TimeoutException e) {
+                System.out.println("        Order form did not open after click " + attempt + ", clicking again");
+            }
+        }
+        // OrderModal waits (full timeout) until the form can be typed into, and fails if it never opened
         return new OrderModal(driver);
     }
 

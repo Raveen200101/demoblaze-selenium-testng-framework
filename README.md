@@ -10,7 +10,7 @@ UI end-to-end test automation for [DemoBlaze](https://www.demoblaze.com/) using 
 |---|---|---|
 | Java | 25 | Language |
 | Maven | 3.9+ | Build and dependency management |
-| Selenium WebDriver | 4.54.0 | Browser automation (Selenium Manager handles drivers) |
+| Selenium WebDriver | 4.55.0 | Browser automation (Selenium Manager handles drivers) |
 | TestNG | 7.12.0 | Test framework, assertions, suites, reports |
 | Maven Surefire | 3.5.6 | Runs the `testng.xml` suite on `mvn test` |
 
@@ -38,24 +38,26 @@ E2E_Testing/
 
 ## Running the tests
 
+`testng.xml` runs every module twice: once in **Chrome** and once in **Edge** (TestNG `@Parameters("browser")`).
+
 ```bash
-mvn clean test                      # Chrome, visible window
-mvn clean test -Dheadless=true      # Chrome, headless
-mvn clean test -Dbrowser=firefox    # Firefox
+mvn clean test                                  # full suite, Chrome then Edge, visible windows
+mvn clean test -Dheadless=true                  # full suite, headless
+mvn clean test -Dtest=CheckoutTest -Dbrowser=edge   # one class in one browser (testng.xml not used)
 ```
 
-Or right-click `testng.xml` in IntelliJ IDEA and choose **Run**.
+Or right-click `testng.xml` in IntelliJ IDEA and choose **Run**. Running a single test class from IntelliJ uses the `browser` value in `config.properties` (`chrome`, `edge` or `firefox`).
 
 Reports: `target/surefire-reports/index.html` and `emailable-report.html`.
 
 ## Roadmap
 
 - [x] Framework foundation (Maven, TestNG, BaseTest, first page object, smoke tests)
-- [ ] Product browsing and product details
-- [ ] Sign up and login
-- [ ] Cart
-- [ ] Checkout and order placement
-- [ ] Session and logout behaviour
-- [ ] DataProviders, listener with failure screenshots, Chrome + Firefox
+- [x] Product browsing and product details
+- [x] Sign up and login
+- [x] Cart
+- [x] Checkout and order placement
+- [x] Session and logout behaviour
+- [x] DataProviders, listener with failure screenshots, Chrome + Edge
 - [ ] GitHub Actions CI
 - [ ] Test plan and test case documentation
