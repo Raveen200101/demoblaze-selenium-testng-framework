@@ -3,7 +3,7 @@
 Application under test: https://www.demoblaze.com/
 Expected results are based on the live application, checked on 2026-12-10.
 
-Common precondition for every test: a new browser session is started, maximized and opened on the DemoBlaze home page (`BaseTest.setUp`). The browser is closed after each test (`BaseTest.tearDown`).
+Common precondition for every test: a new browser session is started (maximized, or 1920x1080 when headless) and opened on the DemoBlaze home page (`BaseTest.setUp`). The suite runs every test in Chrome and in Edge. The browser is closed after each test (`BaseTest.tearDown`).
 
 ## Module: Home page (`HomePageTest`, testng.xml test "Home Page")
 
@@ -107,6 +107,7 @@ Expected behaviour comes from DemoBlaze's `purchaseOrder()` function: only **Nam
 
 * The confirmation is a SweetAlert pop-up (HTML), not a native JavaScript alert, so it is found with normal locators. Its OK button ignores clicks until the pop-up gets its `visible` class about 0.5 s after opening; `OrderConfirmation` waits for `.sweet-alert.visible`.
 * Validation errors on the order form are native JavaScript alerts, handled with `AlertUtils`.
+* With a visible browser window, the first click on **Place Order** is sometimes ignored and the form never opens (seen on Windows/Chrome). `CartPage.placeOrder()` waits 5 s for the form and clicks again if needed, up to 3 times. This is a test synchronisation fix, not an application defect.
 
 ## Module: Session and navigation (`NavigationTest`, testng.xml test "Session and Navigation")
 
@@ -167,4 +168,4 @@ New cases added by the data-driven rows:
 | REG-05 | Sign up with both fields empty | Home page opened | 1. Open Sign up<br>2. Leave both fields empty<br>3. Click Sign up | `""` / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP |
 | LOG-04c | Log in with both fields empty | Home page opened | 1. Open Log in<br>2. Leave both fields empty<br>3. Click Log in | `""` / `""` | Alert `Please fill out Username and Password.` | Medium | Negative, EP |
 
-Suite total after Phase 4 Part 1: 47 test runs (2 known-defect tests disabled).
+Suite total: 47 test runs per browser, 94 in Chrome + Edge (2 known-defect tests disabled).
